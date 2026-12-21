@@ -15,19 +15,17 @@ dependencies = [
     "toolz>=1.2.0",
 ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.4.2",
-]
-
 [project.scripts]
 hyuga = "hyuga.__main__:main"
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
 packages = [
   {include = "hyuga", from = "."}
 ]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.4.2"
