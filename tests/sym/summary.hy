@@ -92,6 +92,54 @@
   (print f"got:      { (get-import-summary form) }")
   (assert (= (get-import-summary form) expected)))
 
+(defn [(pytest.mark.parametrize
+         #("form" "expected")
+         [#('(import hy)
+            [{"name" "hy"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" None}])
+          #('(import os.path json)
+            [{"name" "os.path"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" None}
+             {"name" "json"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" None}])
+          #('(import hyrule.collections [walk prewalk] os [path :as p] sys)
+            [{"name" "hyrule.collections"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" ["walk" "prewalk"]}
+             {"name" "os"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" ["path" "p"]}
+             {"name" "sys"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" None}])
+          #('(import numpy :as np json toolz *)
+            [{"name" "numpy"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" "*"}
+             {"name" "json"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" None}
+             {"name" "toolz"
+              "type" "import"
+              "pos" #(1 1)
+              "includes" "*"}])])]
+  test_get-import-summaries
+  [form expected fixture-syms]
+  (print f"expected: { expected }")
+  (print f"got:      { (get-import-summaries form) }")
+  (assert (= (get-import-summaries form) expected)))
+
 (defn [(pytest.mark.parametrize 
          #("form" "expected")
          [#('(require hyrule.argmove [-> ->>]) 

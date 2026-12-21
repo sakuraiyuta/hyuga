@@ -18,7 +18,7 @@
 (import hyuga.log [logger])
 (import hyuga.sym.helper *)
 (import hyuga.sym.dummy)
-(import hyuga.sym.summary [get-form-summary])
+(import hyuga.sym.summary [get-form-summary get-import-summaries])
 (import hyuga.sym.doc [create-docs])
 (import hyuga.sym.filter [filter-add-targets
                           filter-not-reserved])
@@ -86,12 +86,12 @@
     result))
 
 (defn load-hy-src!
-  [form fname root-uri]
+  [ns fname root-uri]
   "TODO: doc"
   (logger.debug f"trying to load hy-source. fname={fname}")
   (with [file (open fname)]
     (-> (file.read)
-        (load-src! root-uri f"file://{file.name}" (second form)
+        (load-src! root-uri f"file://{file.name}" ns
                    False False))))
 
 (defn hy-src?
@@ -144,7 +144,7 @@
                           doc-uri recur?)))
 
 (defn load-import!
-  [form summary ns root-uri doc-uri recur?]
+  [summary ns root-uri doc-uri recur?]
   "TODO: doc"
   (logger.debug f"load-import!: summary={summary}, ns={ns}, root-uri={root-uri}, doc-uri={doc-uri}, recur?={recur?}")
   (-> f"(import {(:name summary)})"
@@ -152,8 +152,8 @@
       (eval-in! doc-uri "hyuga.sym.dummy"))
   (let [fname (hy-src? summary doc-uri)]
     (if fname
-      (load-hy-src! form fname root-uri)
-  (load-imported-pypkg! summary ns doc-uri recur?))))
+      (load-hy-src! (:name summary) fname root-uri)
+      (load-imported-pypkg! summary ns doc-uri recur?))))
 
 (defn load-class-methods!
   [ns name doc-uri summary recur?]
@@ -180,11 +180,19 @@
         (load-macro! name ns pos doc-uri recur?))
       (when (= "require" hytype)
         (eval-in! form doc-uri))
-      (when (and (or (= "require" hytype)
-                     (= "import" hytype))
+      (when (and (= "require" hytype)
                  need-import?)
-        (load-import! form summary ns
+        (load-import! summary ns
                       root-uri doc-uri recur?))
+      (when (and (= "import" hytype)
+                 need-import?)
+        ;; `(import a b.c [x])` imports multiple modules. (#18)
+        (for [import-summary (get-import-summaries form)]
+          (try
+            (load-import! import-summary ns
+                          root-uri doc-uri recur?)
+            (except [e Exception]
+              (log-warn "analyze-form!" e)))))
       (when (and need-import?
                  (or (= "defreader" hytype)
                      (= "require" hytype)))

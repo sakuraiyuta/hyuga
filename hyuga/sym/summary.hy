@@ -2,7 +2,7 @@
 (require hyrule.argmove [-> ->>])
 (import hyrule.collections [walk])
 
-(import hy.models [Expression List String])
+(import hy.models [Expression Keyword List String Symbol])
 (import toolz.itertoolz *)
 
 (import hyuga.log *)
@@ -77,27 +77,57 @@
    "pos" #((getattr (second form) "start_line")
            (getattr (second form) "start_column"))})
 
+(defn get-import-includes
+  [names]
+  "Convert the name list of an import entry (e.g. `[x y]`) to Python names."
+  (->> names
+       (walk #%(-> %1 fix-hy-symbol)
+             #%(return %1))
+       hy.eval
+       (filter #%(not (= ":as" %1)))
+       (map sym-hy->py)
+       list))
+
+(defn get-import-summaries
+  [form]
+  "Return a summary for each module imported by an `import` form.
+
+  e.g. `(import a b.c [x y] d :as e)` returns the summaries of `a`, `b.c` and `d`."
+  (setv ret []
+        alias-next? False)
+  (for [elem (drop 1 form)]
+    (cond
+      ;; the alias name after `:as`
+      alias-next?
+      (setv alias-next? False)
+
+      (isinstance elem List)
+      (when ret
+        (.update (get ret -1) {"includes" (get-import-includes elem)}))
+
+      ;; a module name: `a` is a Symbol, `b.c` is read as `(. b c)`
+      (or (and (isinstance elem Symbol)
+               (not (= elem (Symbol "*"))))
+          (isinstance elem Expression))
+      (.append ret {"name" (fix-hy-symbol elem)
+                    "type" "import"
+                    "pos" #((getattr elem "start_line")
+                            (getattr elem "start_column"))
+                    "includes" None})
+
+      ;; `*`, `:as` and other options: load all symbols of the module
+      True
+      (do
+        (when (= elem (Keyword "as"))
+          (setv alias-next? True))
+        (when ret
+          (.update (get ret -1) {"includes" "*"})))))
+  ret)
+
 (defn get-import-summary
   [form]
-  (setv ret {"name" (-> form second fix-hy-symbol)
-             "type" "import"
-             "pos" #((getattr (second form) "start_line")
-                     (getattr (second form) "start_column"))
-             "includes" None})
-  (let [options (list (drop 2 form))]
-    ;; TODO: multiple import support(e.g. (import a.b x.y))
-    (when (-> options count (> 0))
-      (let [option (first options)]
-        (if (isinstance option List)
-          (.update ret {"includes" (->> option
-                                        (walk #%(-> %1 fix-hy-symbol)
-                                          #%(return %1))
-                                        hy.eval
-                                        (filter #%(not (= ":as" %1)))
-                                        (map sym-hy->py)
-                                        list)})
-          (.update ret {"includes" "*"})))))
-  ret)
+  "Return the summary of the first module imported by an `import` form."
+  (first (get-import-summaries form)))
 
 (defn get-require-summary
   [form]
