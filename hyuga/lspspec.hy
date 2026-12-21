@@ -88,6 +88,9 @@
              label f"[{ns}] {sym}"]
         (CompletionItem
           :label label
+          ;; filter and sort by the symbol, not by the `[ns]` prefix in the label. (#24)
+          :filter_text sym
+          :sort_text f"{sym} [{ns}]"
           :insert_text insert-text
           :detail (fix-dummy docs)
           :kind (decide-kind scope typev))))))

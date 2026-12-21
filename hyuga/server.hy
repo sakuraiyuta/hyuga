@@ -22,14 +22,14 @@
 
 (defn [($SERVER.feature
          TEXT_DOCUMENT_COMPLETION
-         :options (CompletionOptions :trigger-characters ["." " "]))] completion
+         :options (CompletionOptions :trigger-characters ["." " " "("]))] completion
   [params]
   "`textDocument/completion` request handler."
   (try
-    (let [word (cursor-word $SERVER
-                            params.text_document.uri
-                            params.position.line
-                            params.position.character)]
+    (let [word (cursor-prefix $SERVER
+                              params.text_document.uri
+                              params.position.line
+                              params.position.character)]
       (logger.info f"completion word={(repr word)}")
       (if (is-not word None)
         (->> (create-items word
