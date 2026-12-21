@@ -24,8 +24,8 @@
                   :documentation None
                   :deprecated None
                   :preselect None
-                  :sort-text None
-                  :filter-text None
+                  :sort_text "eval []"
+                  :filter_text "eval"
                   :insert-text "eval"
                   :insert-text-format None
                   :insert-text-mode None
@@ -63,8 +63,8 @@
                     :documentation None
                     :deprecated None
                     :preselect None
-                    :sort_text None
-                    :filter_text None 
+                    :sort_text "eval [(builtin)]"
+                    :filter_text "eval" 
                     :insert_text "eval"
                     :insert_text_format None
                     :insert_text_mode None
@@ -82,8 +82,8 @@
                     :documentation None
                     :deprecated None
                     :preselect None
-                    :sort_text None
-                    :filter_text None 
+                    :sort_text "eval-and-compile [(hykwd)]"
+                    :filter_text "eval-and-compile" 
                     :insert_text "eval-and-compile"
                     :insert_text_format None
                     :insert_text_mode None
@@ -101,8 +101,8 @@
                     :documentation None
                     :deprecated None
                     :preselect None
-                    :sort_text None
-                    :filter_text None 
+                    :sort_text "eval-when-compile [(hykwd)]"
+                    :filter_text "eval-when-compile" 
                     :insert_text "eval-when-compile"
                     :insert_text_format None
                     :insert_text_mode None

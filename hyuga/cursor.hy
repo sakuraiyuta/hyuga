@@ -26,3 +26,16 @@
     (for [m (re.finditer re-word-str line)]
       (when (and (<= (m.start) cn) (<= cn (m.end)))
         (return (cut line (m.start) (m.end)))))))
+
+(defn cursor-prefix
+  [$SERVER uri ln cn]
+  "Return the prefix to complete at the cursor.
+
+  Right after `(`, it returns an empty string so that every symbol is a candidate. (#24)"
+  (let [word (cursor-word $SERVER uri ln cn)]
+    (if (is-not word None)
+      word
+      (let [line (cursor-line $SERVER uri ln)]
+        (when (and (< 0 cn (+ (len line) 1))
+                   (= (get line (- cn 1)) "("))
+          "")))))
