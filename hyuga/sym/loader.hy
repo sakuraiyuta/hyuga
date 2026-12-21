@@ -304,7 +304,7 @@
   (let [venv-path (get-venv root-uri)
         prev-sys-path (eval-in! `sys.path)]
     (logger.debug f"load-venv! venv-path={venv-path} prev-sys-path={prev-sys-path}")
-    (when (isdir venv-path)
+    (when (and venv-path (isdir venv-path))
       (eval-in! `(import pkgutil))
       (eval-in! `(sys.path.insert 0 ~venv-path))
       (let [filter-fn #%(and (not (.startswith %1 "_"))
