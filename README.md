@@ -11,7 +11,9 @@ Please be aware that specifications may change without prior notice.
 
 ## Status
 
-Verified-working Hy version: [1.0.0](https://github.com/hylang/hy/tree/stable)
+Verified-working Hy version: [1.3.1](https://github.com/hylang/hy/tree/stable)
+
+Hyuga 1.1.0 requires Hy 1.3.1 or later and Python 3.9 or later.
 
 |Hy version|Hyuga Support|
 |----------|-------------|
@@ -21,6 +23,9 @@ Verified-working Hy version: [1.0.0](https://github.com/hylang/hy/tree/stable)
 |0.27      |?            |
 |0.28      |?            |
 |1.0.0     |1.0.0        |
+|1.1.0     |?            |
+|1.2.0     |?            |
+|1.3.1     |1.1.0        |
 
 We need your help to check the support status for each hy version.
 
@@ -60,7 +65,7 @@ On Arch based systems, or other systems that use an externally managed Python en
 ```bash
 pipx install hyuga
 ```
-Also, ensure you installed `hy` the same way via `pipx`, not `pacman`/`yay`, as the package has not yet been updated to `1.0.0`, and is currently stuck at `0.29.0-1` for the moment. This likely won't apply in the future as it will inevitably be updated, but `pipx` is generally the safer route here as it pulls it straight from pypi, and doesn't depend on a maintainer to keep it up to date. 
+Also, ensure you installed `hy` the same way via `pipx`, not `pacman`/`yay`, so that its version meets the requirement above. `pipx` is generally the safer route here as it pulls it straight from pypi, and doesn't depend on a maintainer to keep it up to date.
 
 ## Setup
 
